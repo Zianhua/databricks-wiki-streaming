@@ -59,7 +59,7 @@ services:
 
   bronze:
     <<: *app
-    command: python src/bronze.py
+    command: python src/bronze_try.py
     ports:
       - "127.0.0.1:4040:4040"
     depends_on:

@@ -1,16 +1,23 @@
 
 # Status
 
-_Last updated: 2026-12-28_
+_Last updated: 2026-12-29_
 
-**Current phase:** 2 (in progress)
+**Current phase:** 4 (silver + gold), not started. Phases 1-3 done.
 
-**Written:** code for phases 1-3.
+**Verified:**
 
-**Verified:** Docker build, 5 unit tests, live Wikimedia feed (phase 1 done), Kafka starts, topic `wiki.recentchange` has 3 partitions, producer queues events (~40/s).
+- Docker image builds, 5 unit tests pass
+- peek.py prints live events
+- Kafka 4.1.2 healthy, topic wiki.recentchange has 3 partitions, console consumer reads events back
+- src/bronze_try.py: Kafka -> Delta (/data/play2, checkpoint /data/checkpoints/play2)
+- Restart after Ctrl+C and after `docker kill`: resumes, 0 missing offsets (347,197 rows)
+- Duplicates: 0 after the Ctrl+C restart
 
-**Not verified:** reading events back from Kafka, Spark + Delta end to end.
+**Not verified:**
 
-**Broken / blocked:** nothing known.
+- Push to GitHub (Zianhua/databricks-wiki-streaming)
 
-**Next:** read events back with a console consumer to finish phase 2.
+**Broken / blocked:** Spark 4.1.1 can throw an NPE on restart. Rerunning got past it.
+
+**Next:** Phase 4. Parse the bronze JSON into columns.
