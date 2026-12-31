@@ -1,11 +1,7 @@
 from spark_session import get_spark
 
-spark = get_spark("history")
+spark = get_spark("bad")
+silver = spark.read.format("delta").load("/data/silver_dedupe")
 
-h = spark.sql("DESCRIBE HISTORY delta.`/data/play2`")
-h.select(
-    "version",
-    "timestamp",
-    "operationMetrics.numAddedFiles",
-    "operationMetrics.numOutputRows"
-).show(10, truncate=False)
+bad = silver.filter("event_id IS NULL OR event_time IS NULL OR wiki IS NULL")
+print("bad rows:", bad.count())

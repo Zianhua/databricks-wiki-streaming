@@ -3,9 +3,7 @@ from spark_session import get_spark
 from pyspark.sql.functions import get_json_object, to_timestamp, window
 
 spark = get_spark("gold")
-silver=spark.read.format("delta").load("/data/silver_try")
-
-silver.show(5)
+silver=spark.readStream.format("delta").load("/data/silver_try")
 
 edits = silver.filter("type='edit'")
 editspm = \
@@ -18,8 +16,10 @@ print("how many edits ya got:",edits.count())
 editspm.orderBy("countPerMin", ascending = False).show(5,truncate= False)
 
 Gold = editspm.select("window.start","wiki","countPerMin")
-Gold.write.format("delta")\
-    .mode("overwrite") \
-    .save("/data/gold_try")
+Gold.writeStream.format("delta")\
+    .option("checkpointlocation","/data/checkpoints/gold_stream")\
+    .trigger(availableNow=True) \
+    .start("/data/gold_try")
+Gold.awaitTermination()
 
-print("gold rows",spark.read.format("delta").load("/data/gold_try").count())
+print("gold rows",spark.readStream.format("delta").load("/data/gold_try").count())
